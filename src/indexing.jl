@@ -25,7 +25,7 @@ function Indexer(config::ColBERTConfig)
     tokenizer, bert, linear = load_hgf_pretrained_local(config.checkpoint)
     bert = bert |> Flux.gpu
     linear = linear |> Flux.gpu
-    collection = config.collection isa String ? readlines(config.collection) :
+    collection = config.collection isa String ? load_collection(config.collection) :
                  config.collection
     punctuations_and_padsym = [string.(collect("!\"#\$%&\'()*+,-./:;<=>?@[\\]^_`{|}~"));
                                tokenizer.padsym]

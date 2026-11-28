@@ -1,4 +1,55 @@
 """
+    load_collection(collection_path::AbstractString)
+
+Load a document collection from a tab-separated (`.tsv`) file into a `Vector{String}`.
+
+Each line of the file holds one document in the format used by Python's ColBERT
+(see `colbert.evaluation.loaders.load_collection`):
+
+```
+<pid>\\t<passage>[\\t<title>]
+```
+
+The passage ID (`pid`) is dropped — documents are addressed by their position in the
+returned vector. When a title is present as a third field, it is prepended to the
+passage as `"<title> | <passage>"`, matching Python ColBERT's behaviour. Lines with a
+single field (no tab) are taken as-is, so plain one-document-per-line files keep
+working. A header line whose first field is `id` and blank lines are skipped.
+
+# Arguments
+
+  - `collection_path`: Path to the `.tsv` (or plain-text) collection file.
+
+# Returns
+
+A `Vector{String}` of documents.
+"""
+function load_collection(collection_path::AbstractString)
+    isfile(collection_path) ||
+        error("Collection file not found: $collection_path")
+    collection = String[]
+    open(collection_path, "r") do io
+        for line in eachline(io)
+            line = strip(line, ['\n', '\r', ' '])
+            isempty(line) && continue
+            fields = split(line, '\t')
+            if length(fields) == 1
+                push!(collection, String(line))
+                continue
+            end
+            pid, passage = fields[1], fields[2]
+            pid == "id" && continue                       # header line
+            if length(fields) >= 3
+                title = fields[3]
+                passage = title * " | " * passage
+            end
+            push!(collection, String(passage))
+        end
+    end
+    collection
+end
+
+"""
     load_codec(index_path::String)
 
 Load compression/decompression information from the index path.
