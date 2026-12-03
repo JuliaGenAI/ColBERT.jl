@@ -44,7 +44,8 @@ function _load_tokenizer(
     special_tokens = HF.load_special_tokens_map(path_special_tokens_map)
     ## load tokenizer
     kwargs = HF.extract_fast_tkr_kwargs(tkr_type, tkr_cfg, cfg, special_tokens)
-    tokenizer, vocab, process_config, decode, textprocess = HF.load_fast_tokenizer(
+    tokenizer, vocab, process_config, decode,
+    textprocess = HF.load_fast_tokenizer(
         tkr_type, path_tokenizer, cfg)
     for (k, v) in process_config
         kwargs[k] = v

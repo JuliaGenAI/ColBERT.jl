@@ -25,7 +25,8 @@ function Indexer(config::ColBERTConfig)
     tokenizer, bert, linear = load_hgf_pretrained_local(config.checkpoint)
     bert = bert |> Flux.gpu
     linear = linear |> Flux.gpu
-    collection = config.collection isa String ? readlines(config.collection) :
+    collection = config.collection isa String ?
+                 load_collection(config.collection) :
                  config.collection
     punctuations_and_padsym = [string.(collect("!\"#\$%&\'()*+,-./:;<=>?@[\\]^_`{|}~"));
                                tokenizer.padsym]
@@ -118,7 +119,8 @@ function index(indexer::Indexer)
     # collect embedding offsets and more metadata for chunks
     chunk_emb_counts = load_chunk_metadata_property(
         indexer.config.index_path, "num_embeddings")
-    num_embeddings, embeddings_offsets = _collect_embedding_id_offset(chunk_emb_counts)
+    num_embeddings,
+    embeddings_offsets = _collect_embedding_id_offset(chunk_emb_counts)
     @info "Updating chunk metadata and indexing plan"
     plan_dict["num_embeddings"] = num_embeddings
     plan_dict["embeddings_offsets"] = embeddings_offsets

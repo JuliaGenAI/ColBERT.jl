@@ -1,6 +1,7 @@
 using ColBERT: load_codec, save_codec, load_config, save, load_doclens,
                load_compressed_embs, load_chunk_metadata_property,
-               save_chunk_metadata_property, load_codes, save_chunk
+               save_chunk_metadata_property, load_codes, save_chunk,
+               load_collection
 
 @testset "load_codec inverts save_codec" begin
     mktempdir() do index_path
@@ -225,5 +226,37 @@ end
         @test metadata["passage_offset"] == passage_offset
         @test metadata["num_passages"] == length(doclens)
         @test metadata["num_embeddings"] == length(codes)
+    end
+end
+
+@testset "load_collection" begin
+    mktempdir() do dir
+        collection_path = joinpath(dir, "collection.tsv")
+        open(collection_path, "w") do io
+            write(io, "id\tpassage\ttitle\n")                       # header: skipped
+            write(io, "0\tThe quick brown fox.\tAnimals\n")        # title prepended
+            write(io, "1\tA passage with no title.\n")             # pid dropped
+            write(io, "A plain line with no tabs.\n")              # taken as-is
+            write(io, "\n")                                        # blank: skipped
+            write(io, "2\tHas extra fields.\tTitle\tignored\n")   # only 1st extra is title
+        end
+        collection = load_collection(collection_path)
+        @test collection == [
+            "Animals | The quick brown fox.",
+            "A passage with no title.",
+            "A plain line with no tabs.",
+            "Title | Has extra fields."
+        ]
+        @test collection isa Vector{String}
+
+        # CRLF line endings and surrounding spaces are stripped
+        crlf_path = joinpath(dir, "crlf.tsv")
+        open(crlf_path, "w") do io
+            write(io, "0\tSpaced passage.\tSpaced title \r\n")
+        end
+        @test load_collection(crlf_path) == ["Spaced title | Spaced passage."]
+
+        # missing file errors
+        @test_throws ErrorException load_collection(joinpath(dir, "nope.tsv"))
     end
 end
