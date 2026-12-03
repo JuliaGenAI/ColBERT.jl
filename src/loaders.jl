@@ -134,7 +134,7 @@ function load_doclens(index_path::String)
         append!(doclens, chunk_doclens)
     end
     @assert(isequal(sum(doclens), plan_metadata["num_embeddings"]),
-        "sum(doclens): $(sum(doclens)), num_embeddings: "*
+        "sum(doclens): $(sum(doclens)), num_embeddings: " *
         "$(plan_metadata["num_embeddings"])")
     doclens
 end

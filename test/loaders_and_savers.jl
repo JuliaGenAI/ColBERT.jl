@@ -245,7 +245,7 @@ end
             "Animals | The quick brown fox.",
             "A passage with no title.",
             "A plain line with no tabs.",
-            "Title | Has extra fields.",
+            "Title | Has extra fields."
         ]
         @test collection isa Vector{String}
 
